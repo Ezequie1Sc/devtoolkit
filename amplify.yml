@@ -1,0 +1,41 @@
+# AWS Amplify Hosting — static SPA build (no backend resources).
+# Publish directory verified locally: dist/devtoolkit/browser (contains index.html).
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 24
+        - nvm use 24
+        - node --version
+        - corepack enable
+        - corepack prepare pnpm@12.23.0 --activate
+        - pnpm --version
+        - pnpm config set store-dir .pnpm-store
+        - pnpm install --frozen-lockfile
+    build:
+      commands:
+        - pnpm test
+        - pnpm build
+  artifacts:
+    baseDirectory: dist/devtoolkit/browser
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - .pnpm-store/**/*
+customHeaders:
+  - pattern: '**/*'
+    headers:
+      - key: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+      - key: X-Content-Type-Options
+        value: nosniff
+      - key: X-Frame-Options
+        value: DENY
+      - key: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - key: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=()
+      - key: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains

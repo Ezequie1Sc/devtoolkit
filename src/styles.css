@@ -1,0 +1,160 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens — monochrome palette with semantic accents used sparingly. */
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --subtle: #fafafa;
+  --hover: #f4f4f5;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --fg: #09090b;
+  --muted: #5f5f68;
+  --inverse: #ffffff;
+  --danger: #c0262d;
+  --warning: #a15c07;
+  --success: #15803d;
+  --mark: #fde68a;
+}
+
+.dark {
+  --bg: #09090b;
+  --surface: #0f0f11;
+  --subtle: #131316;
+  --hover: #1c1c20;
+  --border: #26262b;
+  --border-strong: #3a3a41;
+  --fg: #fafafa;
+  --muted: #a1a1aa;
+  --inverse: #09090b;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --success: #4ade80;
+  --mark: #854d0e;
+}
+
+@theme inline {
+  --font-sans:
+    'Inter', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono:
+    'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, 'Cascadia Code', Consolas,
+    monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-hover: var(--hover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-inverse: var(--inverse);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-mark: var(--mark);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-bg font-sans text-fg;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  ::selection {
+    @apply bg-fg text-inverse;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-fg;
+  }
+  code,
+  pre,
+  kbd {
+    @apply font-mono;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 text-[13px] font-medium text-fg transition-[background-color,border-color,transform] duration-150 select-none hover:border-border-strong hover:bg-hover active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-fg bg-fg text-inverse hover:border-fg hover:bg-fg/85;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent hover:border-transparent;
+  }
+  .btn-icon {
+    @apply size-8 px-0;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium tracking-wide text-muted uppercase;
+  }
+  .field {
+    @apply w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-fg transition-colors placeholder:text-muted/70 hover:border-border-strong focus:border-fg focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-fg/10;
+  }
+  .code-area {
+    @apply w-full rounded-md border border-border bg-surface px-3 py-2 text-fg transition-colors placeholder:text-muted/70 hover:border-border-strong focus:border-fg focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-fg/10 min-h-64 resize-y font-mono text-[13px] leading-relaxed;
+  }
+  .card {
+    @apply rounded-xl border border-border bg-surface;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-subtle px-2.5 py-1 text-xs font-medium text-muted;
+  }
+  .segmented {
+    @apply inline-flex rounded-md border border-border bg-subtle p-0.5;
+  }
+  .segmented > button {
+    @apply h-7 cursor-pointer rounded-[5px] px-3 text-[13px] font-medium text-muted transition-colors hover:text-fg;
+  }
+  .segmented > button[aria-pressed='true'],
+  .segmented > button[aria-checked='true'] {
+    @apply bg-surface text-fg shadow-sm ring-1 ring-border;
+  }
+  .nav-link {
+    @apply flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg;
+  }
+  .nav-link.nav-active {
+    @apply bg-surface font-medium text-fg shadow-sm ring-1 ring-border;
+  }
+  .error-text {
+    @apply flex items-start gap-2 rounded-md border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger;
+  }
+}
+
+.toast-enter {
+  animation: toast-in 180ms ease-out;
+}
+.fade-in {
+  animation: fade-in 240ms ease-out both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
