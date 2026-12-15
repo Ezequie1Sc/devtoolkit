@@ -2,6 +2,18 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 
 /** Stroke-based 24×24 icon set. Paths are static constants (no user content). */
 const ICONS = {
+  'arrow-left': ['M19 12H5', 'm12 19-7-7 7-7'],
+  'arrow-right': ['M5 12h14', 'm12 5 7 7-7 7'],
+  'arrow-up-right': ['M7 17 17 7', 'M8 7h9v9'],
+  'arrow-down': ['M12 5v14', 'm19 12-7 7-7-7'],
+  command: ['M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3'],
+  warning: [
+    'M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+    'M12 9v4',
+    'M12 17h.01',
+  ],
+  play: ['M7 4v16l13-8z'],
+  pause: ['M7 4h3v16H7z', 'M14 4h3v16h-3z'],
   logo: ['M8 6 3 12l5 6', 'M16 6l5 6-5 6', 'M13.5 4 10.5 20'],
   dashboard: ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'],
   braces: [
