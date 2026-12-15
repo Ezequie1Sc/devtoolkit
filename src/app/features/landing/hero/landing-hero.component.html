@@ -1,0 +1,30 @@
+<section id="top" class="hero" tabindex="-1" aria-labelledby="hero-title">
+  <div class="stage" data-frame>
+    <app-silver-waves #waves [paused]="paused()" data-aura />
+
+    <div class="content">
+      <h1 id="hero-title" class="headline">
+        <span class="mask"
+          ><span class="line" data-line>{{ i18n.t('landing.hero.line1') }}</span></span
+        >
+        <span class="mask"
+          ><span class="line silver" data-line>{{ i18n.t('landing.hero.line2') }}</span></span
+        >
+      </h1>
+
+      <app-hero-actions data-rise />
+    </div>
+
+    @if (waves.animated()) {
+      <!-- WCAG 2.2.2: stays out of sight until reached with the keyboard. -->
+      <button
+        type="button"
+        class="motion-toggle"
+        [attr.aria-pressed]="paused()"
+        (click)="paused.set(!paused())"
+      >
+        {{ i18n.t(paused() ? 'landing.hero.play' : 'landing.hero.pause') }}
+      </button>
+    }
+  </div>
+</section>

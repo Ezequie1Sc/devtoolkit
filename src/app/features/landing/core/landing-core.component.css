@@ -1,0 +1,232 @@
+/*
+ * The Developer Core: black stage, Hexad centred and large, the six tools set as an
+ * exploded-view legend on both sides. `--p` (0..1) is scrubbed by GSAP from scroll.
+ */
+:host {
+  display: block;
+  background: #000;
+  color: #fff;
+}
+
+.core {
+  --p: 1;
+  position: relative;
+  padding: clamp(96px, 14svh, 160px) var(--gutter) clamp(72px, 10svh, 120px);
+}
+
+.core:focus {
+  outline: none;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.label {
+  margin: 0 0 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #8a8a8a;
+}
+
+.title {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(40px, 6.2vw, 96px);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+}
+
+.silver {
+  background: linear-gradient(180deg, #e5e5e5 0%, #8f8f8f 60%, #c9c9c9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  max-width: 52ch;
+  margin: 24px 0 0;
+  font-size: clamp(15px, 0.5vw + 11px, 18px);
+  line-height: 1.6;
+  color: #a3a3a3;
+}
+
+.stage-wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  max-width: 1440px;
+  margin: clamp(24px, 4svh, 56px) auto 0;
+}
+
+.stage {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  height: clamp(420px, 72svh, 760px);
+}
+
+/* Soft studio floor light under the sculpture. */
+.stage-wrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(70%, 760px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(212 212 212 / 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.modules {
+  display: contents;
+  list-style: none;
+}
+
+.module {
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  /* Each module arrives with the explosion: staggered by index. */
+  --m: clamp(0, calc((var(--p) - 0.18 - var(--i) * 0.05) * 4), 1);
+  opacity: var(--m);
+  transform: translateX(calc((1 - var(--m)) * var(--dir) * 24px));
+}
+
+.module[data-side='left'] {
+  --dir: 1;
+  grid-column: 1;
+  justify-self: end;
+}
+
+.module[data-side='right'] {
+  --dir: -1;
+  grid-column: 3;
+  justify-self: start;
+}
+
+/* Three per side, stacked: offset each one vertically around the centre. */
+.module:nth-child(3n + 1) {
+  align-self: start;
+  margin-top: 12%;
+}
+
+.module:nth-child(3n + 2) {
+  align-self: center;
+}
+
+.module:nth-child(3n) {
+  align-self: end;
+  margin-bottom: 12%;
+}
+
+.module-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 240px;
+  padding: 14px 16px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.025);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  text-decoration: none;
+  transition:
+    border-color 0.2s var(--ease-out),
+    background-color 0.2s var(--ease-out);
+}
+
+.module-link:hover {
+  border-color: rgb(255 255 255 / 0.35);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.module-link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.module-n {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #737373;
+}
+
+.module-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.module-name {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.module-desc {
+  font-size: 12.5px;
+  color: #a3a3a3;
+}
+
+.module-arrow {
+  color: #737373;
+  transition:
+    transform 0.3s var(--ease-out),
+    color 0.2s var(--ease-out);
+}
+
+.module-link:hover .module-arrow {
+  color: #fff;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 1099px) {
+  .stage-wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .stage {
+    grid-column: 1 / -1;
+    height: clamp(360px, 62vw, 560px);
+  }
+
+  .module,
+  .module[data-side] {
+    grid-row: auto;
+    grid-column: auto;
+    justify-self: stretch;
+    align-self: auto;
+    margin: 0;
+  }
+
+  .module-link {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 559px) {
+  .stage-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .module {
+    opacity: 1;
+    transform: none;
+  }
+}

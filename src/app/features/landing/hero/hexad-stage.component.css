@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+/* Transparent: the hero's ambient light shows through, the sculpture floats in it. */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+/* Taller than the stage so the parallax drift never clips the sculpture. */
+.frame {
+  position: absolute;
+  inset: -4% 0;
+}
+
+.poster,
+.gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.poster {
+  padding: 10% 14% 6%;
+  box-sizing: border-box;
+  transition: opacity 0.9s ease;
+}
+
+.gl {
+  opacity: 0;
+  transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-mode='webgl'] .gl {
+  opacity: 1;
+}
+
+[data-mode='webgl'] .poster {
+  opacity: 0;
+}
+
+/* Poster / fallback drawing: stroked tubes with a thin specular line. */
+.edge,
+.body,
+.sheen {
+  fill: none;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.edge {
+  stroke: #1a1a1a;
+  stroke-opacity: 0.35;
+  stroke-width: 7.8;
+}
+
+.body {
+  stroke-width: 6.8;
+}
+
+.sheen {
+  stroke: #ffffff;
+  stroke-opacity: 0.55;
+  stroke-width: 0.9;
+}
+
+.shadow {
+  fill: #000;
+  opacity: 0.08;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster,
+  .gl {
+    transition: none;
+  }
+}

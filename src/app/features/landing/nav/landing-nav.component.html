@@ -1,0 +1,57 @@
+<header class="bar" [class.scrolled]="scrolled()" data-nav>
+  <a
+    class="brand"
+    href="#top"
+    (click)="go($event, 'top')"
+    [attr.aria-label]="'DevToolkit — ' + i18n.t('landing.nav.home')"
+  >
+    <app-isotype [size]="22" [strokeWidth]="2.6" />
+    <span class="wordmark" aria-hidden="true">DevToolkit</span>
+  </a>
+
+  <nav
+    class="capsule"
+    [attr.aria-label]="i18n.t('landing.nav.label')"
+    (mouseleave)="hovered.set(null)"
+  >
+    <span class="indicator" #indicator aria-hidden="true"></span>
+    @for (section of sections; track section.id; let i = $index) {
+      <a
+        #segment
+        class="segment"
+        [class.on]="highlighted() === i"
+        [href]="'#' + section.id"
+        [attr.aria-current]="active() === section.id ? 'location' : null"
+        (click)="go($event, section.id)"
+        (mouseenter)="hovered.set(i)"
+        (focus)="hovered.set(i)"
+        (blur)="hovered.set(null)"
+        >{{ i18n.t(section.key) }}</a
+      >
+    }
+    <span class="divider" aria-hidden="true"></span>
+    <a class="segment external" [href]="info.repository" target="_blank" rel="noopener noreferrer">
+      {{ i18n.t('landing.nav.github') }}<span class="arrow" aria-hidden="true">↗</span>
+      <span class="sr-only">({{ i18n.t('landing.nav.newTab') }})</span>
+    </a>
+  </nav>
+
+  <div class="actions">
+    <div class="lang" role="group" [attr.aria-label]="i18n.t('landing.nav.language')">
+      @for (lang of languages; track lang) {
+        <button
+          type="button"
+          [attr.aria-pressed]="i18n.language() === lang"
+          [attr.lang]="lang"
+          (click)="setLanguage(lang)"
+        >
+          {{ lang }}
+        </button>
+      }
+    </div>
+    <a class="launch" routerLink="/tools">
+      <span>{{ i18n.t('landing.nav.launch') }}</span>
+      <span class="launch-arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+</header>

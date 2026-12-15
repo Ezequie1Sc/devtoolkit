@@ -1,0 +1,48 @@
+<footer id="about" class="closing" tabindex="-1" data-closing>
+  <p class="statement">
+    <span class="mask"
+      ><span class="line" data-close-line>{{ i18n.t('landing.closing.line1') }}</span></span
+    >
+    <span class="mask"
+      ><span class="line" data-close-line>{{ i18n.t('landing.closing.line2') }}</span></span
+    >
+  </p>
+
+  <a class="launch" routerLink="/tools">
+    {{ i18n.t('landing.closing.cta') }}<span class="arrow" aria-hidden="true">↗</span>
+  </a>
+
+  <div class="meta">
+    <div class="brand">
+      <app-isotype [size]="20" [strokeWidth]="2.6" />
+      <span class="word">DevToolkit</span>
+      <span class="ver">v{{ info.version }}</span>
+    </div>
+
+    <ul class="links">
+      <li>
+        <a [href]="info.repository" target="_blank" rel="noopener noreferrer">
+          {{ i18n.t('landing.closing.source') }} ↗<span class="sr-only">
+            ({{ i18n.t('landing.nav.newTab') }})</span
+          >
+        </a>
+      </li>
+      <li>
+        <a [href]="info.license" target="_blank" rel="noopener noreferrer">
+          {{ i18n.t('landing.closing.openSource') }} ·
+          {{ i18n.t('landing.closing.license') }} ↗<span class="sr-only">
+            ({{ i18n.t('landing.nav.newTab') }})</span
+          >
+        </a>
+      </li>
+      <li>{{ i18n.t('landing.closing.hosting') }}</li>
+    </ul>
+
+    <div class="credit">
+      <span>{{ i18n.t('landing.closing.author') }}</span>
+      <a [href]="info.github" target="_blank" rel="noopener noreferrer">{{ info.author }}</a>
+    </div>
+
+    <a class="top" href="#top" (click)="top($event)">{{ i18n.t('landing.closing.top') }} ↑</a>
+  </div>
+</footer>

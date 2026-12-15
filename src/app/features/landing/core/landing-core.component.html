@@ -1,0 +1,29 @@
+<section id="core" class="core" tabindex="-1" aria-labelledby="core-title" data-core>
+  <header class="head">
+    <p class="label" data-core-rise>(02) The Developer Core</p>
+    <h2 id="core-title" class="title" data-core-rise>
+      <span>{{ i18n.t('landing.core.title1') }}</span>
+      <span class="silver">{{ i18n.t('landing.core.title2') }}</span>
+    </h2>
+    <p class="lead" data-core-rise>{{ i18n.t('landing.core.lead') }}</p>
+  </header>
+
+  <div class="stage-wrap">
+    <app-hexad-stage class="stage" [label]="i18n.t('landing.core.sculpture')" />
+
+    <ol class="modules" [attr.aria-label]="i18n.t('landing.core.listLabel')">
+      @for (tool of tools; track tool.id; let i = $index) {
+        <li class="module" [style.--i]="i" [attr.data-side]="i < 3 ? 'left' : 'right'">
+          <a class="module-link" [routerLink]="tool.route">
+            <span class="module-n">0{{ i + 1 }}</span>
+            <span class="module-text">
+              <span class="module-name">{{ tool.short }}</span>
+              <span class="module-desc">{{ i18n.t('dashboard.actions.' + tool.id) }}</span>
+            </span>
+            <span class="module-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      }
+    </ol>
+  </div>
+</section>
