@@ -1,8 +1,13 @@
 import { Routes } from '@angular/router';
-
-export const routes: Routes = [
+/**
+ * V2 layout:
+ *  - `/`       Editorial landing (own layout, lazy, the only route that loads Three.js / GSAP).
+ *  - `/tools`  Workspace dashboard (was `/` in V1).
+ *  - Tool URLs are unchanged from V1, so previously shared links keep working.
+ */
+export const toolRoutes: Routes = [
   {
-    path: '',
+    path: 'tools',
     loadComponent: () =>
       import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
   },
@@ -48,5 +53,18 @@ export const routes: Routes = [
     path: '**',
     loadComponent: () =>
       import('./features/not-found/not-found.component').then((m) => m.NotFoundComponent),
+  },
+];
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/landing/landing.page').then((m) => m.LandingPage),
+  },
+  {
+    path: '',
+    loadComponent: () => import('./layouts/shell/shell.component').then((m) => m.ShellComponent),
+    children: toolRoutes,
   },
 ];
