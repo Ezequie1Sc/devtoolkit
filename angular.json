@@ -25,6 +25,9 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/archivo/wdth.css",
+              "@fontsource-variable/inter-tight/index.css",
+              "@fontsource-variable/jetbrains-mono/index.css",
               "src/styles.css"
             ],
             "webWorkerTsConfig": "tsconfig.worker.json",
