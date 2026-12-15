@@ -1,98 +1,302 @@
+<div align="center">
+
 # DevToolkit
 
-**Developer Productivity Suite** — _Build smarter. Work faster._
+### Less noise. More code.
 
-> Privacy-first. Your data stays in your browser.
+**A privacy-first developer productivity suite.**
 
-DevToolkit is a collection of six focused developer utilities built with Angular 22. Everything runs locally in the browser: there is no backend, no authentication, no analytics and no network request containing your data.
+Six essential tools. One focused workspace. All processing happens in your browser.
 
-[Leer en español](README.es.md)
+[![Version](https://img.shields.io/badge/version-2.0.0-171717?style=flat-square)](docs/v2-editorial-experience.md)
+[![Angular](https://img.shields.io/badge/Angular-22-171717?style=flat-square)](https://angular.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-171717?style=flat-square)](https://www.typescriptlang.org/)
+[![Hosting](https://img.shields.io/badge/hosting-AWS%20Amplify-171717?style=flat-square)](docs/aws-deployment.md)
+[![License](https://img.shields.io/badge/license-MIT-171717?style=flat-square)](LICENSE)
 
-## What's new in V2.0.0 — Liquid Silver Aura & Premium Workspace
+**[Live Demo](https://preview-37gl--devtoolkit.amplify.app/)** &nbsp; / &nbsp; **[Open Workspace](https://preview-37gl--devtoolkit.amplify.app/tools)** &nbsp; / &nbsp; **[Leer en español](README.es.md)**
 
-- **`/`** is an editorial landing ("Less noise. More code."). Its hero is the **Liquid Silver Aura**, a procedural monochrome WebGL shader (no video, no images) with cursor and scroll response, a pause control, reduced-motion still frame and a CSS fallback. Section 02 keeps **Hexad**, an original real-time Three.js sculpture of six modules, one per tool.
-- **Premium workspace** (Vercel/Geist-inspired): centralized light/dark design tokens, a clear primary/secondary/ghost/icon button hierarchy, breadcrumbs, empty states and inline errors.
-- **VS Code–style syntax highlighting** (dependency-free, text-only rendering): JSON input and output with line numbers and error-line marking, JWT header/payload/signature colouring, regex pattern tokens and match highlighting, UUID version/variant, grouped hashes and Base64 padding. Copied values are never altered.
-- **Toast notifications** (Angular-native: queue, de-duplication, pause on hover/focus, aria-live) and real **copy feedback** (a check mark only after the clipboard confirms).
-- **Command palette** with `Ctrl/⌘ + K`.
-- **`/tools`** is the workspace dashboard (it was `/` in V1). Every tool URL is unchanged.
-- three.js and GSAP load **only** on the landing; opening a tool directly never downloads them.
-- Reduced motion, a static fallback without WebGL, EN/ES, and the same strict CSP as V1.
+</div>
 
-Details: [docs/v2-editorial-experience.md](docs/v2-editorial-experience.md).
+---
 
-## Tools
+## Overview
 
-| Tool                           | Highlights                                                                                     |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| **JSON Formatter & Validator** | Format (2/4 spaces), minify, validate with line/column errors, copy, download, example         |
-| **Base64 Encoder & Decoder**   | Full UTF-8 (accents, emojis) via `TextEncoder`/`TextDecoder`, URL-safe input, swap, validation |
-| **UUID Generator**             | UUID v4 with `crypto.randomUUID()`, 1–500 per batch, copy one/all, TXT download                |
-| **Hash Generator**             | SHA-256 / SHA-384 / SHA-512 with the Web Crypto API, hex output, algorithm notes               |
-| **JWT Decoder**                | Header & payload, `iat` / `exp` / `nbf` interpretation, expiration status, Base64URL handling  |
-| **Regex Tester**               | Flags, safe highlighting, match counter, capture groups, examples, Web Worker with timeout     |
+DevToolkit brings everyday developer utilities together in a single web application. Instead of switching between websites to format JSON, inspect tokens, generate identifiers or test regular expressions, developers can perform these operations from one consistent workspace.
 
-Also included: dashboard with search and recently used tools, light/dark/system theme, English/Spanish UI, toasts, keyboard navigation and responsive layout.
+Built with **Angular 22** and deployed on **AWS Amplify Hosting**, DevToolkit processes tool inputs locally using native browser APIs.
 
-## Tech stack
+No accounts. No application backend. No analytics. Your data stays in your browser.
 
-Angular 22 (standalone components, signals, lazy routes) · TypeScript 6 (strict) · Tailwind CSS 4 · three.js (landing only) · GSAP + ScrollTrigger (landing only) · Web Crypto API · Web Workers · Vitest · ESLint (angular-eslint) · pnpm.
+## Developer Tools
 
-## Requirements
+Each utility is available directly through its own route, without loading the landing page's 3D rendering dependencies.
+
+| Tool | Capabilities |
+| :--- | :--- |
+| [**JSON Formatter & Validator**](https://preview-37gl--devtoolkit.amplify.app/json-formatter) | Format, minify, validate, syntax highlighting, line and column errors, copy and download. |
+| [**Base64 Encoder & Decoder**](https://preview-37gl--devtoolkit.amplify.app/base64) | Full UTF-8 support, URL-safe input, encoding, decoding and validation. |
+| [**UUID Generator**](https://preview-37gl--devtoolkit.amplify.app/uuid) | Generate up to 500 UUID v4 identifiers using `crypto.randomUUID()`, with bulk copy and export. |
+| [**Hash Generator**](https://preview-37gl--devtoolkit.amplify.app/hash) | SHA-256, SHA-384 and SHA-512 through the Web Crypto API. |
+| [**JWT Decoder**](https://preview-37gl--devtoolkit.amplify.app/jwt) | Inspect headers, payloads, time-based claims and expiration status. |
+| [**Regex Tester**](https://preview-37gl--devtoolkit.amplify.app/regex) | Live matching, flags, capture groups, syntax highlighting and isolated execution with timeout. |
+
+## What's New in v2.0.0
+
+### Liquid Silver Aura
+
+The landing page introduces a monochrome procedural WebGL shader that responds to cursor movement and scrolling, rendered in real time without background images or video.
+
+The experience includes:
+
+- Procedural WebGL shader rendering.
+- Interactive cursor and scroll response.
+- Motion pause controls.
+- Reduced-motion support.
+- CSS fallback.
+- Responsive editorial composition.
+
+### Hexad
+
+An original real-time Three.js sculpture representing the six DevToolkit utilities through six interlocking modules.
+
+The sculpture combines polished titanium, brushed aluminium and graphite-inspired materials within a monochrome visual identity.
+
+### Premium Workspace
+
+The workspace has been redesigned around clarity, consistency and developer productivity.
+
+- Centralized design tokens.
+- Light, dark and system themes.
+- Consistent button hierarchy.
+- Searchable tool dashboard.
+- Recently used tools.
+- Breadcrumb navigation.
+- Accessible toast notifications.
+- Confirmed clipboard feedback.
+- Command palette with `Ctrl + K` or `Cmd + K`.
+- English and Spanish interfaces.
+- Responsive layouts.
+
+### Syntax-Aware Editors
+
+Dependency-free, text-only syntax highlighting provides a familiar code-editing experience across the developer tools.
+
+- JSON syntax highlighting and line numbers.
+- Error-line identification.
+- JWT header, payload and signature coloring.
+- Regex pattern and match highlighting.
+- UUID version and variant identification.
+- Hash grouping.
+- Base64 padding highlighting.
+
+Copied values are preserved without modification.
+
+Three.js and GSAP are loaded exclusively on the landing route, ensuring that direct access to developer utilities does not download unnecessary rendering dependencies.
+
+[Read the v2.0 editorial experience documentation](docs/v2-editorial-experience.md)
+
+## Architecture
+
+DevToolkit follows a client-side, modular architecture. AWS Amplify hosts the compiled frontend, while the browser handles tool execution locally.
+
+```mermaid
+flowchart LR
+    A["GitHub Repository"] --> B["AWS Amplify Hosting"]
+    B --> C["Angular Application"]
+    C --> D["Editorial Landing"]
+    C --> E["Developer Workspace"]
+    D --> F["Three.js / GSAP / WebGL"]
+    E --> G["Lazy-loaded Tools"]
+    G --> H["Native Browser APIs"]
+    H --> I["Local Results"]
+```
+
+The architecture separates presentation, shared services and feature logic. Developer inputs are processed in the browser rather than sent to a remote application server.
+
+### Technology Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| Frontend | Angular 22 |
+| Programming Language | TypeScript 6 |
+| Styling | Tailwind CSS 4 |
+| State Management | Angular Signals |
+| 3D Rendering | Three.js, WebGL, GLSL |
+| Animation | GSAP, ScrollTrigger |
+| Cryptography | Web Crypto API |
+| Parallel Execution | Web Workers |
+| Testing | Vitest |
+| Code Quality | ESLint, angular-eslint |
+| Package Manager | pnpm |
+| Cloud Hosting | AWS Amplify Hosting |
+
+[Architecture documentation](docs/architecture.md)
+
+## Privacy and Security
+
+Privacy is a fundamental design principle of DevToolkit.
+
+- All tool inputs are processed locally in the browser.
+- User inputs are not persisted or transmitted by the application.
+- Local storage contains only preferences and recently used tool identifiers.
+- No authentication or application backend.
+- No analytics or tracking.
+- No `eval()` or `new Function()`.
+- No unsafe HTML injection with user-generated content.
+- Regular expressions execute in a Web Worker with a timeout.
+- Strict Content Security Policy configuration.
+
+> [!IMPORTANT]
+> JWT decoding does not verify token signatures. Base64 is an encoding format, not encryption. Hashing is not encryption.
+
+[Security documentation](docs/security.md)
+
+## Getting Started
+
+### Prerequisites
 
 - Node.js 24.x
-- pnpm 12.x (`corepack enable` is recommended)
+- pnpm 12.x
 
-## Getting started
+### Installation
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Ezequie1Sc/devtoolkit.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd devtoolkit
+```
+
+Install dependencies:
 
 ```bash
 pnpm install
-pnpm start          # http://localhost:4200
 ```
 
-## Scripts
+Start the development server:
 
-| Command           | Description                                   |
-| ----------------- | --------------------------------------------- |
-| `pnpm start`      | Development server                            |
-| `pnpm build`      | Production build → `dist/devtoolkit/browser`  |
-| `pnpm test`       | Unit tests (single run)                       |
-| `pnpm test:watch` | Unit tests in watch mode                      |
-| `pnpm typecheck`  | TypeScript type checking (app, specs, worker) |
-| `pnpm lint`       | ESLint for TypeScript and templates           |
-| `pnpm check`      | typecheck + lint + test + build               |
-
-## Project structure
-
+```bash
+pnpm start
 ```
+
+Open [http://localhost:4200](http://localhost:4200) in your browser.
+
+### Production Build
+
+```bash
+pnpm build
+```
+
+The production application is generated in:
+
+```text
+dist/devtoolkit/browser/
+```
+
+## Development Workflow
+
+| Command | Description |
+| :--- | :--- |
+| `pnpm start` | Start the development server. |
+| `pnpm build` | Generate the production build. |
+| `pnpm test` | Execute the unit test suite. |
+| `pnpm test:watch` | Run unit tests in watch mode. |
+| `pnpm typecheck` | Validate TypeScript types. |
+| `pnpm lint` | Lint TypeScript and Angular templates. |
+| `pnpm check` | Run type checking, linting, tests and production build. |
+
+Before submitting changes, run:
+
+```bash
+pnpm check
+```
+
+## Project Structure
+
+```text
 src/app/
-├── core/        # models, services (i18n, theme, storage, toasts…), i18n dictionaries, pure utils
-├── shared/      # reusable components (icon, tool header, callout, toasts) and directives
-├── layouts/     # application shell (sidebar, header, footer)
-└── features/    # landing (editorial page + Three.js scene), dashboard, one folder per tool (all lazy)
+├── core/        # Models, services, i18n and pure utilities
+├── shared/      # Reusable components and directives
+├── layouts/     # Application shell and navigation
+└── features/    # Landing, dashboard and lazy-loaded tools
 ```
 
-See [docs/architecture.md](docs/architecture.md), [docs/security.md](docs/security.md) and [docs/aws-deployment.md](docs/aws-deployment.md).
+The modular architecture allows individual utilities to evolve independently while sharing consistent interface components, services and design tokens.
 
-## Privacy & security
+## AWS Deployment
 
-- All processing happens in the browser; input is never persisted or transmitted.
-- `localStorage` stores only preferences (theme, language) and recently used tool ids.
-- No `eval()`, no `new Function()`, no `innerHTML` with user content.
-- Decoding a JWT **does not** verify its signature. Hashing **is not** encryption.
+DevToolkit is deployed as a static single-page application using **AWS Amplify Hosting**.
 
-## Deployment
+AWS Amplify provides the public hosting layer, integrates with the GitHub repository and builds the application for deployment.
 
-The app is a static SPA prepared for AWS Amplify Hosting (`amplify.yml`). It has **not** been deployed yet. See [docs/aws-deployment.md](docs/aws-deployment.md).
+| Configuration | Value |
+| :--- | :--- |
+| Cloud Provider | Amazon Web Services |
+| AWS Service | AWS Amplify Hosting |
+| Framework | Angular |
+| Install Command | `pnpm install` |
+| Build Command | `pnpm build` |
+| Output Directory | `dist/devtoolkit/browser` |
+| Build Configuration | `amplify.yml` |
+| Status | Deployed |
 
-## Context
+**Live application:**
 
-Built for the AWS Hackathon — Código Facilito (Challenge 5: Workplace productivity). Team: Individual G715.
+[https://preview-37gl--devtoolkit.amplify.app/](https://preview-37gl--devtoolkit.amplify.app/)
+
+The developer utilities execute entirely in the browser and do not require AWS Lambda, a database or a dedicated backend.
+
+[Deployment documentation](docs/aws-deployment.md)
+
+## Documentation
+
+| Document | Description |
+| :--- | :--- |
+| [Architecture](docs/architecture.md) | Application architecture and technical design. |
+| [Privacy and Security](docs/security.md) | Local processing and security considerations. |
+| [AWS Deployment](docs/aws-deployment.md) | Cloud hosting configuration and deployment instructions. |
+| [v2.0 Editorial Experience](docs/v2-editorial-experience.md) | Landing page, workspace redesign and accessibility. |
+
+## Hackathon
+
+DevToolkit was developed for the **AWS Hackathon — Código Facilito**, addressing Challenge 5: Workplace Productivity.
+
+| | |
+| :--- | :--- |
+| Project | DevToolkit v2.0.0 |
+| Challenge | Workplace Productivity |
+| Participation | Individual |
+| Team | G715 |
+| Cloud Service | AWS Amplify Hosting |
+| Status | Functional and deployed |
+| Live Demo | [Explore DevToolkit](https://preview-37gl--devtoolkit.amplify.app/) |
 
 ## Author
 
-**Orlando Ezequiel Salazar Cruz** — GitHub: [@Ezequie1Sc](https://github.com/Ezequie1Sc)
+**Orlando Ezequiel Salazar Cruz**
+
+Computer Systems Engineering student interested in software engineering, cloud computing and open-source development.
+
+[GitHub](https://github.com/Ezequie1Sc) · [LinkedIn](https://www.linkedin.com/in/ezequiel-salazar-194975340/) · [Portfolio](https://ezequiel-dev-ia.vercel.app/)
 
 ## License
 
-[MIT](LICENSE)
+DevToolkit is open-source software released under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+
+**DevToolkit**
+
+Less noise. More code.
+
+Designed and developed by Orlando Ezequiel Salazar Cruz.
+
+</div>
