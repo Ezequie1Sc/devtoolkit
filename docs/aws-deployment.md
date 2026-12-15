@@ -4,13 +4,13 @@
 
 ## Build facts (verified locally)
 
-| Item | Value |
-| --- | --- |
-| Package manager | pnpm 12.23.0 (`packageManager` field) |
-| Node.js | 24.x |
-| Build command | `pnpm build` (production configuration) |
-| Publish directory | `dist/devtoolkit/browser` — contains `index.html` |
-| Lockfile | `pnpm-lock.yaml` (installed with `--frozen-lockfile`) |
+| Item              | Value                                                 |
+| ----------------- | ----------------------------------------------------- |
+| Package manager   | pnpm 12.23.0 (`packageManager` field)                 |
+| Node.js           | 24.x                                                  |
+| Build command     | `pnpm build` (production configuration)               |
+| Publish directory | `dist/devtoolkit/browser` — contains `index.html`     |
+| Lockfile          | `pnpm-lock.yaml` (installed with `--frozen-lockfile`) |
 
 ## `amplify.yml`
 
@@ -27,16 +27,16 @@ The repository root contains `amplify.yml`, which:
 
 Angular uses client-side routing (`/json-formatter`, `/jwt`, …). Configure in **Amplify Console → Hosting → Rewrites and redirects**:
 
-| Source address | Target address | Type |
-| --- | --- | --- |
-| `</^[^.]+$\|\.(?!(css\|gif\|ico\|jpg\|js\|png\|txt\|svg\|woff\|woff2\|ttf\|map\|json\|webp)$)([^.]+$)/>` | `/index.html` | `200 (Rewrite)` |
+| Source address                                                                                           | Target address | Type            |
+| -------------------------------------------------------------------------------------------------------- | -------------- | --------------- |
+| `</^[^.]+$\|\.(?!(css\|gif\|ico\|jpg\|js\|png\|txt\|svg\|woff\|woff2\|ttf\|map\|json\|webp)$)([^.]+$)/>` | `/index.html`  | `200 (Rewrite)` |
 
 (Without the backslashes, which are only Markdown escaping.) This serves `index.html` for every route that is not a static file.
 
 ## Deployment steps (when authorised)
 
 1. Push the repository to GitHub (`devtoolkit`).
-2. Amplify Console → *Create new app* → *Host web app* → GitHub → select repository/branch.
+2. Amplify Console → _Create new app_ → _Host web app_ → GitHub → select repository/branch.
 3. Amplify detects `amplify.yml`; verify the publish directory is `dist/devtoolkit/browser`.
 4. Add the SPA rewrite rule above.
 5. Deploy and verify routes, theme, language and the Web Worker (Regex Tester) on the deployed URL.
