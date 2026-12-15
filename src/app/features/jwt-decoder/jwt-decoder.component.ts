@@ -6,14 +6,16 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ClipboardService } from '../../core/services/clipboard.service';
+import { ToastService } from '../../core/services/toast.service';
+import { CopyButtonComponent } from '../../shared/components/copy-button/copy-button.component';
 import { I18nService } from '../../core/services/i18n.service';
 import { encodeBase64Url } from '../../core/utils/base64.utils';
 import { decodeJwt, JwtTimeStatus, MAX_JWT_INPUT } from '../../core/utils/jwt.utils';
 import { CalloutComponent } from '../../shared/components/callout/callout.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ToolHeaderComponent } from '../../shared/components/tool-header/tool-header.component';
-import { AutofocusDirective } from '../../shared/directives/autofocus.directive';
+import { CodeEditorComponent } from '../../shared/components/code/code-editor.component';
+import { CodeViewComponent } from '../../shared/components/code/code-view.component';
 
 /** Builds a fictional, unsigned-for-real example token (fake signature). */
 function buildExampleToken(): string {
@@ -43,7 +45,14 @@ const STATUS_STYLE: Record<JwtTimeStatus, string> = {
 @Component({
   selector: 'app-jwt-decoder',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ToolHeaderComponent, IconComponent, CalloutComponent, AutofocusDirective],
+  imports: [
+    ToolHeaderComponent,
+    IconComponent,
+    CalloutComponent,
+    CodeEditorComponent,
+    CodeViewComponent,
+    CopyButtonComponent,
+  ],
   template: `
     <app-tool-header toolId="jwt" />
 
@@ -52,31 +61,49 @@ const STATUS_STYLE: Record<JwtTimeStatus, string> = {
     }}</app-callout>
 
     <div class="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <div>
-        <div class="mb-1.5 flex items-center justify-between">
-          <label for="jwt-input" class="label !mb-0">{{ i18n.t('jwt.inputLabel') }}</label>
-          <div class="flex gap-1">
-            <button type="button" class="btn btn-ghost !h-7" (click)="input.set(example())">
-              <app-icon name="sparkle" [size]="14" />{{ i18n.t('common.example') }}
-            </button>
-            <button type="button" class="btn btn-ghost !h-7" (click)="input.set('')">
-              <app-icon name="trash" [size]="14" />{{ i18n.t('common.clear') }}
+      <div class="self-start">
+        <section class="panel" [attr.data-invalid]="!!errorMessage()">
+          <div class="panel-head">
+            <label for="jwt-input" class="panel-title">{{ i18n.t('jwt.inputLabel') }}</label>
+            <div class="panel-actions">
+              <button type="button" class="btn btn-ghost !h-7" (click)="loadExample()">
+                <app-icon name="sparkle" [size]="14" />{{ i18n.t('common.example') }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost !h-7"
+                [disabled]="!input()"
+                (click)="clear()"
+              >
+                <app-icon name="trash" [size]="14" />{{ i18n.t('common.clear') }}
+              </button>
+            </div>
+          </div>
+          <app-code-editor
+            inputId="jwt-input"
+            language="jwt"
+            minHeight="18rem"
+            [wrap]="true"
+            [autofocus]="true"
+            [maxLength]="max"
+            [placeholder]="i18n.t('jwt.placeholder')"
+            [value]="input()"
+            (valueChange)="input.set($event)"
+            (run)="decode()"
+            [invalid]="!!errorMessage()"
+            [describedBy]="errorMessage() ? 'jwt-error' : null"
+          />
+          <div
+            class="flex items-center justify-between gap-3 border-t border-border bg-surface px-3 py-3"
+          >
+            <span class="text-xs text-muted">{{
+              i18n.t('common.characters', { count: input().length.toLocaleString() })
+            }}</span>
+            <button type="button" class="btn btn-primary btn-lg" (click)="decode()">
+              <app-icon name="key" [size]="14" />{{ i18n.t('jwt.decode') }}
             </button>
           </div>
-        </div>
-        <textarea
-          id="jwt-input"
-          appAutofocus
-          class="code-area min-h-80 break-all"
-          spellcheck="false"
-          autocomplete="off"
-          [attr.maxlength]="max"
-          [placeholder]="i18n.t('jwt.placeholder')"
-          [value]="input()"
-          (input)="input.set($any($event.target).value)"
-          [attr.aria-invalid]="!!errorMessage()"
-          [attr.aria-describedby]="errorMessage() ? 'jwt-error' : null"
-        ></textarea>
+        </section>
         <div class="mt-3" aria-live="polite">
           @if (errorMessage(); as message) {
             <p id="jwt-error" class="error-text" role="alert">
@@ -97,26 +124,24 @@ const STATUS_STYLE: Record<JwtTimeStatus, string> = {
           </p>
 
           @for (section of sections(); track section.key) {
-            <section class="card overflow-hidden">
-              <div
-                class="flex items-center justify-between border-b border-border bg-subtle px-4 py-2"
-              >
-                <h2 class="text-xs font-semibold tracking-wide uppercase">
+            <section class="panel">
+              <div class="panel-head">
+                <h2 class="panel-title flex items-center gap-2">
+                  <span [class]="'jwt-dot jwt-dot-' + section.key" aria-hidden="true"></span>
                   {{ i18n.t('jwt.' + section.key) }}
                 </h2>
-                <button
-                  type="button"
-                  class="btn btn-ghost !h-7"
-                  (click)="copy(section.text)"
-                  [attr.aria-label]="i18n.t('common.copy') + ' ' + i18n.t('jwt.' + section.key)"
-                >
-                  <app-icon name="copy" [size]="14" />{{ i18n.t('common.copy') }}
-                </button>
+                <app-copy-button
+                  [value]="section.text"
+                  [label]="i18n.t('common.copy') + ' ' + i18n.t('jwt.' + section.key)"
+                  [what]="i18n.t('jwt.' + section.key)"
+                />
               </div>
-              <pre
-                class="max-h-80 overflow-auto p-4 text-[13px] leading-relaxed"
-                tabindex="0"
-              ><code>{{ section.text }}</code></pre>
+              <app-code-view
+                [code]="section.text"
+                [class]="'block jwt-' + section.key"
+                maxHeight="20rem"
+                [label]="i18n.t('jwt.' + section.key)"
+              />
             </section>
           }
 
@@ -159,17 +184,21 @@ const STATUS_STYLE: Record<JwtTimeStatus, string> = {
             <h2
               class="border-b border-border bg-subtle px-4 py-2 text-xs font-semibold tracking-wide uppercase"
             >
-              {{ i18n.t('jwt.signature') }}
+              <span class="jwt-dot jwt-dot-signature mr-2" aria-hidden="true"></span
+              >{{ i18n.t('jwt.signature') }}
             </h2>
-            <code class="block p-4 text-[13px] break-all text-muted">{{ jwt.signature }}</code>
+            <code class="code-surface tok-jwt-signature block p-4 break-all">{{
+              jwt.signature
+            }}</code>
           </section>
         } @else {
-          <div
-            class="grid min-h-80 place-items-center rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted"
-          >
-            <div>
-              <app-icon name="key" [size]="22" />
-              <p class="mt-2">{{ i18n.t('jwt.errors.empty') }}</p>
+          <div class="panel">
+            <div class="empty min-h-80">
+              <div>
+                <span class="empty-icon"><app-icon name="key" [size]="16" /></span>
+                <p class="font-medium text-fg">{{ i18n.t('jwt.outputEmpty') }}</p>
+                <p class="mt-1 text-xs">{{ i18n.t('common.resultEmptyHint') }}</p>
+              </div>
             </div>
           </div>
         }
@@ -179,21 +208,25 @@ const STATUS_STYLE: Record<JwtTimeStatus, string> = {
 })
 export class JwtDecoderComponent {
   protected readonly i18n = inject(I18nService);
-  private readonly clipboard = inject(ClipboardService);
+  private readonly toast = inject(ToastService);
 
   protected readonly max = MAX_JWT_INPUT;
   protected readonly input = signal('');
+  /** The token that was explicitly decoded (memory only, never stored). */
+  private readonly submitted = signal('');
   /** Ticks so the expiration status stays current while the page is open. */
   private readonly now = signal(Math.floor(Date.now() / 1000));
 
   private readonly result = computed(() =>
-    this.input().trim() ? decodeJwt(this.input(), this.now()) : null,
+    this.submitted().trim() ? decodeJwt(this.submitted(), this.now()) : null,
   );
   protected readonly decoded = computed(() => {
     const r = this.result();
     return r?.ok ? r.value : null;
   });
+  private readonly emptyError = signal(false);
   protected readonly errorMessage = computed(() => {
+    if (this.emptyError()) return this.i18n.t('jwt.errors.empty');
     const r = this.result();
     return r && !r.ok ? this.i18n.t(`jwt.errors.${r.error}`) : '';
   });
@@ -214,16 +247,35 @@ export class JwtDecoderComponent {
     inject(DestroyRef).onDestroy(() => clearInterval(id));
   }
 
-  protected example(): string {
-    return buildExampleToken();
+  /** Main action. The toast never contains the token or any claim. */
+  protected decode(): void {
+    const token = this.input();
+    if (!token.trim()) {
+      this.submitted.set('');
+      this.emptyError.set(true);
+      return;
+    }
+    this.emptyError.set(false);
+    this.submitted.set(token);
+    const r = this.result();
+    if (r?.ok) this.toast.success(this.i18n.t('jwt.decodedToast'));
+    else if (r)
+      this.toast.error(this.i18n.t('jwt.failedToast'), { description: this.errorMessage() });
+  }
+
+  protected loadExample(): void {
+    this.input.set(buildExampleToken());
+    this.decode();
+  }
+
+  protected clear(): void {
+    this.input.set('');
+    this.submitted.set('');
+    this.emptyError.set(false);
   }
 
   protected formatDate(date: Date): string {
     const locale = this.i18n.language() === 'es' ? 'es-MX' : 'en-US';
     return `${date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'medium' })} · ${date.toISOString()}`;
-  }
-
-  protected copy(text: string): void {
-    void this.clipboard.copy(text);
   }
 }

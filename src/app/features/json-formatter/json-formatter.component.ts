@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { ClipboardService } from '../../core/services/clipboard.service';
 import { I18nService } from '../../core/services/i18n.service';
 import { ToastService } from '../../core/services/toast.service';
 import { downloadText } from '../../core/utils/download.utils';
@@ -11,9 +10,11 @@ import {
   minifyJson,
   validateJson,
 } from '../../core/utils/json.utils';
+import { CopyButtonComponent } from '../../shared/components/copy-button/copy-button.component';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ToolHeaderComponent } from '../../shared/components/tool-header/tool-header.component';
-import { AutofocusDirective } from '../../shared/directives/autofocus.directive';
+import { CodeEditorComponent } from '../../shared/components/code/code-editor.component';
+import { CodeViewComponent } from '../../shared/components/code/code-view.component';
 
 /** Fictional sample data only. */
 const EXAMPLE = `{"project":"DevToolkit","version":"1.0.0","private":true,"tools":["json","base64","uuid","hash","jwt","regex"],"owner":{"name":"Jane Doe","email":"jane.doe@example.com"},"limits":{"maxInputMb":2,"timeoutMs":1500},"tags":null}`;
@@ -21,23 +22,31 @@ const EXAMPLE = `{"project":"DevToolkit","version":"1.0.0","private":true,"tools
 @Component({
   selector: 'app-json-formatter',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ToolHeaderComponent, IconComponent, AutofocusDirective],
+  imports: [
+    ToolHeaderComponent,
+    IconComponent,
+    CopyButtonComponent,
+    CodeEditorComponent,
+    CodeViewComponent,
+  ],
   template: `
     <app-tool-header toolId="json" />
 
     <div class="mb-4 flex flex-wrap items-center gap-2">
-      <button type="button" class="btn btn-primary" (click)="format()">
-        {{ i18n.t('json.format') }}
+      <button type="button" class="btn btn-primary btn-lg" (click)="format()">
+        <app-icon name="braces" [size]="15" />{{ i18n.t('json.format') }}
       </button>
-      <button type="button" class="btn" (click)="minify()">{{ i18n.t('json.minify') }}</button>
-      <button type="button" class="btn" (click)="validate()">
+      <button type="button" class="btn btn-lg" (click)="validate()">
         <app-icon name="check" [size]="14" />{{ i18n.t('json.validate') }}
       </button>
-      <div
-        class="segmented ml-0 sm:ml-2"
-        role="radiogroup"
-        [attr.aria-label]="i18n.t('json.indent')"
-      >
+      <button type="button" class="btn btn-lg" (click)="minify()">
+        {{ i18n.t('json.minify') }}
+      </button>
+      <span class="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden="true"></span>
+      <span class="text-[13px] text-secondary" id="json-indent-label">{{
+        i18n.t('json.indent')
+      }}</span>
+      <div class="segmented" role="radiogroup" aria-labelledby="json-indent-label">
         @for (size of indents; track size) {
           <button
             type="button"
@@ -45,73 +54,102 @@ const EXAMPLE = `{"project":"DevToolkit","version":"1.0.0","private":true,"tools
             [attr.aria-checked]="indent() === size"
             (click)="setIndent(size)"
           >
-            {{ i18n.t('json.spaces', { count: size }) }}
+            {{ size }}
           </button>
         }
       </div>
-      <div class="flex-1"></div>
-      <button type="button" class="btn btn-ghost" (click)="loadExample()">
-        <app-icon name="sparkle" [size]="14" />{{ i18n.t('common.example') }}
-      </button>
-      <button type="button" class="btn btn-ghost" (click)="clear()">
-        <app-icon name="trash" [size]="14" />{{ i18n.t('common.clear') }}
-      </button>
+      <span class="ml-auto hidden text-xs text-muted md:inline">
+        <kbd class="kbd">Ctrl</kbd> + <kbd class="kbd">Enter</kbd>
+      </span>
     </div>
 
     <div class="grid gap-4 lg:grid-cols-2">
-      <div>
-        <label for="json-input" class="label">{{ i18n.t('json.inputLabel') }}</label>
-        <textarea
-          id="json-input"
-          appAutofocus
-          class="code-area min-h-96"
-          spellcheck="false"
-          autocomplete="off"
-          [attr.maxlength]="max"
+      <section class="panel" [attr.data-invalid]="!!error()">
+        <div class="panel-head">
+          <label for="json-input" class="panel-title">{{ i18n.t('json.inputLabel') }}</label>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-ghost !h-7" (click)="loadExample()">
+              <app-icon name="sparkle" [size]="14" />{{ i18n.t('common.example') }}
+            </button>
+            @if (undoValue() !== null) {
+              <button type="button" class="btn btn-ghost !h-7" (click)="undo()">
+                <app-icon name="refresh" [size]="14" />{{ i18n.t('common.undo') }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn btn-ghost !h-7"
+                [disabled]="!input()"
+                (click)="clear()"
+              >
+                <app-icon name="trash" [size]="14" />{{ i18n.t('common.clear') }}
+              </button>
+            }
+          </div>
+        </div>
+        <app-code-editor
+          inputId="json-input"
+          language="json"
+          minHeight="24rem"
+          [autofocus]="true"
+          [maxLength]="max"
           [placeholder]="i18n.t('json.placeholder')"
           [value]="input()"
-          (input)="onInput($any($event.target).value)"
-          [attr.aria-invalid]="!!error()"
-          [attr.aria-describedby]="error() ? 'json-error' : null"
-        ></textarea>
-        <p class="mt-1.5 text-xs text-muted">
-          {{ i18n.t('common.characters', { count: input().length.toLocaleString() }) }}
-        </p>
-      </div>
+          (valueChange)="onInput($event)"
+          (run)="format()"
+          [invalid]="!!error()"
+          [errorLine]="error()?.line ?? null"
+          [describedBy]="error() ? 'json-error' : null"
+        />
+        <div class="panel-foot">
+          <span>{{ i18n.t('common.characters', { count: input().length.toLocaleString() }) }}</span>
+          @if (valid()) {
+            <span class="success-text !text-xs" role="status">
+              <app-icon name="check" [size]="13" />{{ i18n.t('json.valid') }}
+            </span>
+          }
+        </div>
+      </section>
 
-      <div>
-        <div class="mb-1.5 flex items-center justify-between">
-          <label for="json-output" class="label !mb-0">{{ i18n.t('json.outputLabel') }}</label>
-          <div class="flex gap-1">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">{{ i18n.t('json.outputLabel') }}</h2>
+          <div class="panel-actions">
+            <app-copy-button [value]="output()" [what]="i18n.t('json.outputLabel')" />
             <button
               type="button"
-              class="btn btn-ghost !h-7"
+              class="btn btn-ghost btn-icon !size-7"
               [disabled]="!output()"
-              (click)="copy()"
-            >
-              <app-icon name="copy" [size]="14" />{{ i18n.t('common.copy') }}
-            </button>
-            <button
-              type="button"
-              class="btn btn-ghost !h-7"
-              [disabled]="!output()"
+              [attr.aria-label]="i18n.t('common.download')"
+              [attr.data-tip]="i18n.t('common.download')"
               (click)="download()"
             >
-              <app-icon name="download" [size]="14" />{{ i18n.t('common.download') }}
+              <app-icon name="download" [size]="14" />
             </button>
           </div>
         </div>
-        <textarea
-          id="json-output"
-          class="code-area min-h-96 bg-subtle"
-          readonly
-          spellcheck="false"
-          [value]="output()"
-        ></textarea>
-      </div>
+        @if (output()) {
+          <app-code-view
+            id="json-output"
+            class="fade-in block"
+            language="json"
+            maxHeight="36rem"
+            [code]="output()"
+            [label]="i18n.t('json.outputLabel')"
+          />
+        } @else {
+          <div class="empty min-h-96" id="json-output" tabindex="-1">
+            <div>
+              <span class="empty-icon"><app-icon name="braces" [size]="16" /></span>
+              <p class="font-medium text-fg">{{ i18n.t('json.outputEmpty') }}</p>
+              <p class="mt-1 text-xs">{{ i18n.t('common.resultEmptyHint') }}</p>
+            </div>
+          </div>
+        }
+      </section>
     </div>
 
-    <div class="mt-4 min-h-10" aria-live="polite">
+    <div class="mt-4" aria-live="polite">
       @if (error(); as err) {
         <div id="json-error" class="error-text" role="alert">
           <app-icon name="alert" class="mt-0.5" />
@@ -127,17 +165,12 @@ const EXAMPLE = `{"project":"DevToolkit","version":"1.0.0","private":true,"tools
             }
           </div>
         </div>
-      } @else if (valid()) {
-        <p class="inline-flex items-center gap-2 text-sm font-medium text-success" role="status">
-          <app-icon name="check" />{{ i18n.t('json.valid') }}
-        </p>
       }
     </div>
   `,
 })
 export class JsonFormatterComponent {
   protected readonly i18n = inject(I18nService);
-  private readonly clipboard = inject(ClipboardService);
   private readonly toast = inject(ToastService);
 
   protected readonly indents: JsonIndent[] = [2, 4];
@@ -147,6 +180,8 @@ export class JsonFormatterComponent {
   protected readonly indent = signal<JsonIndent>(2);
   protected readonly error = signal<JsonError | null>(null);
   protected readonly valid = signal(false);
+  /** Last cleared input, kept in memory only so "Clear" can be undone. */
+  protected readonly undoValue = signal<string | null>(null);
 
   protected readonly errorMessage = computed(() => {
     const err = this.error();
@@ -155,6 +190,7 @@ export class JsonFormatterComponent {
 
   protected onInput(value: string): void {
     this.input.set(value);
+    this.undoValue.set(null);
     this.valid.set(false);
     this.error.set(null);
   }
@@ -165,33 +201,42 @@ export class JsonFormatterComponent {
   }
 
   protected format(): void {
-    this.apply(formatJson(this.input(), this.indent()));
+    if (this.apply(formatJson(this.input(), this.indent()))) {
+      this.toast.success(this.i18n.t('json.formatted'));
+    }
   }
 
   protected minify(): void {
-    this.apply(minifyJson(this.input()));
+    if (this.apply(minifyJson(this.input()))) this.toast.success(this.i18n.t('json.minified'));
   }
 
   protected validate(): void {
     const result = validateJson(this.input());
     this.error.set(result.valid ? null : result.error);
     this.valid.set(result.valid);
+    if (result.valid) this.toast.success(this.i18n.t('json.validToast'));
+    else this.notifyError(result.error);
   }
 
   protected loadExample(): void {
     this.input.set(EXAMPLE);
-    this.format();
+    this.undoValue.set(null);
+    this.apply(formatJson(EXAMPLE, this.indent()));
   }
 
   protected clear(): void {
+    this.undoValue.set(this.input());
     this.input.set('');
     this.output.set('');
     this.error.set(null);
     this.valid.set(false);
   }
 
-  protected copy(): void {
-    void this.clipboard.copy(this.output());
+  protected undo(): void {
+    const value = this.undoValue();
+    if (value === null) return;
+    this.input.set(value);
+    this.undoValue.set(null);
   }
 
   protected download(): void {
@@ -199,15 +244,31 @@ export class JsonFormatterComponent {
     this.toast.show(this.i18n.t('common.downloaded'), 'success');
   }
 
-  private apply(result: ReturnType<typeof formatJson>): void {
+  /** Applies a result; returns true on success. Errors are shown inline and as a toast. */
+  private apply(result: ReturnType<typeof formatJson>): boolean {
     if (result.ok) {
       this.output.set(result.value);
       this.error.set(null);
       this.valid.set(true);
-    } else {
-      this.output.set('');
-      this.error.set(result.error);
-      this.valid.set(false);
+      return true;
     }
+    this.output.set('');
+    this.error.set(result.error);
+    this.valid.set(false);
+    this.notifyError(result.error);
+    return false;
+  }
+
+  /** The toast names the problem and its position, never the user's JSON. */
+  private notifyError(err: JsonError): void {
+    const where = err.line
+      ? this.i18n.t('json.errors.position', { line: err.line, column: err.column ?? 1 })
+      : undefined;
+    this.toast.error(
+      err.code === 'syntax'
+        ? this.i18n.t('json.invalidToast')
+        : this.i18n.t(`json.errors.${err.code}`),
+      { description: where },
+    );
   }
 }

@@ -8,7 +8,8 @@ import {
   signal,
 } from '@angular/core';
 import { I18nService } from '../../core/services/i18n.service';
-import { ClipboardService } from '../../core/services/clipboard.service';
+import { ToastService } from '../../core/services/toast.service';
+import { CopyButtonComponent } from '../../shared/components/copy-button/copy-button.component';
 import {
   buildSegments,
   MAX_REGEX_MATCHES,
@@ -19,6 +20,7 @@ import {
 } from '../../core/utils/regex.utils';
 import { IconComponent } from '../../shared/components/icon/icon.component';
 import { ToolHeaderComponent } from '../../shared/components/tool-header/tool-header.component';
+import { tokenizeRegex } from '../../shared/syntax/syntax';
 import { AutofocusDirective } from '../../shared/directives/autofocus.directive';
 import { REGEX_TIMEOUT_MS, RegexRunner } from './regex-runner';
 
@@ -60,11 +62,11 @@ const EXAMPLES: RegexExample[] = [
 @Component({
   selector: 'app-regex-tester',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ToolHeaderComponent, IconComponent, AutofocusDirective],
+  imports: [ToolHeaderComponent, IconComponent, AutofocusDirective, CopyButtonComponent],
   template: `
     <app-tool-header toolId="regex" />
 
-    <div class="card p-4">
+    <div class="panel p-4">
       <label for="regex-pattern" class="label">{{ i18n.t('regex.pattern') }}</label>
       <div
         class="flex items-center rounded-md border border-border bg-surface font-mono text-sm transition-colors focus-within:border-fg focus-within:ring-2 focus-within:ring-fg/10"
@@ -86,6 +88,18 @@ const EXAMPLES: RegexExample[] = [
         />
         <span class="pr-3 text-muted" aria-hidden="true">/{{ flags() }}</span>
       </div>
+      @if (pattern()) {
+        <p
+          class="code-surface mt-2 overflow-x-auto rounded-md border border-border px-3 py-1.5 whitespace-pre"
+          aria-hidden="true"
+        >
+          <span class="tok-punct">/</span>
+          @for (tok of patternTokens(); track $index) {
+            <span [class]="'tok-' + tok.k">{{ tok.t }}</span>
+          }
+          <span class="tok-punct">/</span><span class="tok-bool">{{ flags() }}</span>
+        </p>
+      }
 
       <fieldset class="mt-3">
         <legend class="sr-only">{{ i18n.t('regex.flags') }}</legend>
@@ -96,11 +110,15 @@ const EXAMPLES: RegexExample[] = [
               class="btn !h-7 !px-2.5 font-mono !text-xs"
               [class.btn-primary]="flags().includes(flag)"
               [attr.aria-pressed]="flags().includes(flag)"
-              [title]="i18n.t('regex.flagNames.' + flag)"
+              [attr.data-tip]="i18n.t('regex.flagHints.' + flag)"
+              [attr.aria-describedby]="'flag-hint-' + flag"
               (click)="toggleFlag(flag)"
             >
               {{ flag }}
               <span class="font-sans opacity-70">{{ i18n.t('regex.flagNames.' + flag) }}</span>
+              <span class="sr-only" [id]="'flag-hint-' + flag">{{
+                i18n.t('regex.flagHints.' + flag)
+              }}</span>
             </button>
           }
         </div>
@@ -132,7 +150,9 @@ const EXAMPLES: RegexExample[] = [
           [value]="text()"
           (input)="text.set($any($event.target).value)"
         ></textarea>
-        <p class="mt-1.5 text-xs text-muted">{{ i18n.t('regex.workerNote', { ms: timeout }) }}</p>
+        <p class="hint">
+          {{ i18n.t('regex.live') }} {{ i18n.t('regex.workerNote', { ms: timeout }) }}
+        </p>
       </div>
 
       <div>
@@ -155,9 +175,7 @@ const EXAMPLES: RegexExample[] = [
         >
           @for (seg of segments(); track $index) {
             @if (seg.match) {
-              <mark class="rounded-[3px] bg-mark px-px text-fg ring-1 ring-fg/10">{{
-                seg.text
-              }}</mark>
+              <mark class="match px-px">{{ seg.text }}</mark>
             } @else {
               <span>{{ seg.text }}</span>
             }
@@ -221,14 +239,12 @@ const EXAMPLES: RegexExample[] = [
                   }
                 </td>
                 <td class="px-2 py-1">
-                  <button
-                    type="button"
-                    class="btn btn-ghost btn-icon !size-7"
-                    (click)="copy(row.value)"
-                    [attr.aria-label]="i18n.t('common.copy') + ' ' + ($index + 1)"
-                  >
-                    <app-icon name="copy" [size]="13" />
-                  </button>
+                  <app-copy-button
+                    [value]="row.value"
+                    [iconOnly]="true"
+                    [label]="i18n.t('common.copy') + ' ' + ($index + 1)"
+                    [what]="i18n.t('regex.match')"
+                  />
                 </td>
               </tr>
             }
@@ -240,7 +256,7 @@ const EXAMPLES: RegexExample[] = [
 })
 export class RegexTesterComponent {
   protected readonly i18n = inject(I18nService);
-  private readonly clipboard = inject(ClipboardService);
+  private readonly toast = inject(ToastService);
   private readonly runner = new RegexRunner();
 
   protected readonly supportedFlags = SUPPORTED_FLAGS;
@@ -251,6 +267,7 @@ export class RegexTesterComponent {
   protected readonly timeout = REGEX_TIMEOUT_MS;
 
   protected readonly pattern = signal(EXAMPLES[0].pattern);
+  protected readonly patternTokens = computed(() => tokenizeRegex(this.pattern()));
   protected readonly flags = signal(EXAMPLES[0].flags);
   protected readonly text = signal(EXAMPLES[0].text);
   protected readonly running = signal(false);
@@ -305,6 +322,12 @@ export class RegexTesterComponent {
         const result = await this.runner.run(pattern, flags, text);
         // Only apply if inputs have not changed meanwhile.
         if (pattern === this.pattern() && flags === this.flags() && text === this.text()) {
+          // Toast only for a timeout, and only when it starts (never on each keystroke).
+          if (!result.ok && result.error === 'timeout' && this.result().ok) {
+            this.toast.warning(this.i18n.t('regex.timeoutToast'), {
+              description: this.i18n.t('regex.errors.timeout'),
+            });
+          }
           this.result.set(result);
           this.resultText.set(text);
           this.running.set(false);
@@ -329,9 +352,5 @@ export class RegexTesterComponent {
   protected clear(): void {
     this.pattern.set('');
     this.text.set('');
-  }
-
-  protected copy(value: string): void {
-    void this.clipboard.copy(value);
   }
 }
