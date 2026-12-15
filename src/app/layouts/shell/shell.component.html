@@ -5,7 +5,6 @@
 >
 
 <div class="flex min-h-dvh">
-  <!-- Mobile overlay -->
   @if (menuOpen()) {
     <div
       class="fade-in fixed inset-0 z-30 bg-black/40 backdrop-blur-[2px] lg:hidden"
@@ -17,21 +16,19 @@
   <!-- Sidebar -->
   <aside
     id="sidebar"
-    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-subtle transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-200 lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0"
     [class.-translate-x-full]="!menuOpen()"
     [class.translate-x-0]="menuOpen()"
   >
-    <div class="flex h-14 items-center justify-between gap-2 border-b border-border px-4">
-      <a routerLink="/" class="group flex items-center gap-2.5 rounded-md">
+    <div class="flex h-14 items-center justify-between gap-2 px-3">
+      <a routerLink="/tools" class="group flex items-center gap-2.5 rounded-md px-1">
         <span
-          class="grid size-7 place-items-center rounded-md bg-fg text-inverse transition-transform group-hover:-rotate-6"
+          class="grid size-7 place-items-center rounded-md bg-primary text-primary-fg transition-transform duration-150 group-hover:-rotate-6"
         >
-          <app-icon name="logo" [size]="15" [strokeWidth]="2.25" />
+          <app-isotype [size]="16" [strokeWidth]="2.6" />
         </span>
-        <span class="leading-tight">
-          <span class="block text-sm font-semibold tracking-tight">DevToolkit</span>
-          <span class="block text-[11px] text-muted">{{ i18n.t('app.subtitle') }}</span>
-        </span>
+        <span class="text-sm font-semibold tracking-tight">DevToolkit</span>
+        <span class="badge !px-1.5 !py-0 font-mono !text-[10px]">v{{ info.version }}</span>
       </a>
       <button
         type="button"
@@ -43,22 +40,32 @@
       </button>
     </div>
 
-    <nav class="flex-1 overflow-y-auto px-3 py-4" [attr.aria-label]="i18n.t('nav.main')">
-      <p class="px-2 pb-2 text-[11px] font-medium tracking-wider text-muted uppercase">
-        {{ i18n.t('nav.overview') }}
-      </p>
+    <div class="px-3 pb-2">
+      <button
+        type="button"
+        class="flex h-8 w-full cursor-pointer items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-elevated px-2.5 text-[13px] text-muted transition-colors hover:border-border-strong hover:text-fg"
+        (click)="palette.show()"
+        [attr.aria-label]="i18n.t('palette.open')"
+      >
+        <app-icon name="search" [size]="14" />
+        <span class="flex-1 text-left">{{ i18n.t('nav.search') }}…</span>
+        <kbd class="kbd">Ctrl K</kbd>
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-2" [attr.aria-label]="i18n.t('nav.main')">
       <a
-        routerLink="/"
+        routerLink="/tools"
         routerLinkActive="nav-active"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
         class="nav-link"
       >
-        <app-icon name="dashboard" />
-        {{ i18n.t('nav.dashboard') }}
+        <app-icon name="dashboard" [size]="16" />
+        {{ i18n.t('nav.workspace') }}
       </a>
 
-      <p class="px-2 pt-5 pb-2 text-[11px] font-medium tracking-wider text-muted uppercase">
+      <p class="px-2 pt-5 pb-1.5 text-[11px] font-medium tracking-wider text-muted uppercase">
         {{ i18n.t('nav.tools') }}
       </p>
       <ul class="space-y-0.5">
@@ -70,7 +77,7 @@
               ariaCurrentWhenActive="page"
               class="nav-link"
             >
-              <app-icon [name]="tool.icon" />
+              <app-icon [name]="tool.icon" [size]="16" />
               {{ i18n.t('tools.' + tool.id + '.name') }}
             </a>
           </li>
@@ -78,19 +85,64 @@
       </ul>
     </nav>
 
-    <div class="m-3 rounded-lg border border-border bg-surface p-3">
-      <p class="flex items-center gap-2 text-xs font-medium">
-        <app-icon name="shield" [size]="14" />
-        Privacy-first
-      </p>
-      <p class="mt-1 text-xs text-muted">{{ i18n.t('app.privacy') }}</p>
+    <div class="space-y-3 border-t border-border p-3">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs text-muted" id="theme-label">{{ i18n.t('nav.theme') }}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+          @for (option of themeOptions; track option.value) {
+            <button
+              type="button"
+              role="radio"
+              class="!h-6 !px-1.5"
+              [attr.aria-checked]="theme.preference() === option.value"
+              [attr.aria-label]="i18n.t('nav.' + option.value)"
+              [attr.data-tip]="i18n.t('nav.' + option.value)"
+              (click)="theme.set(option.value)"
+            >
+              <app-icon [name]="option.icon" [size]="14" />
+            </button>
+          }
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs text-muted" id="lang-label">{{ i18n.t('nav.language') }}</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="lang-label">
+          @for (lang of languages; track lang) {
+            <button
+              type="button"
+              role="radio"
+              class="!h-6 !px-2 !text-xs uppercase"
+              [attr.aria-checked]="i18n.language() === lang"
+              [attr.lang]="lang"
+              (click)="setLanguage(lang)"
+            >
+              {{ lang }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="flex gap-1">
+        <a routerLink="/" class="nav-link flex-1">
+          <app-icon name="arrow-left" [size]="15" />{{ i18n.t('nav.backToLanding') }}
+        </a>
+        <a
+          class="btn btn-ghost btn-icon"
+          [href]="info.repository"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="i18n.t('nav.sourceCode') + ' (GitHub)'"
+          [attr.data-tip]="i18n.t('nav.sourceCode')"
+        >
+          <app-icon name="github" [size]="16" />
+        </a>
+      </div>
     </div>
   </aside>
 
   <!-- Main column -->
   <div class="flex min-w-0 flex-1 flex-col">
     <header
-      class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-bg/80 px-4 backdrop-blur-md sm:px-6"
+      class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-bg/85 px-4 backdrop-blur-md sm:px-6"
     >
       <button
         type="button"
@@ -106,83 +158,61 @@
       <nav aria-label="Breadcrumb" class="min-w-0 flex-1">
         <ol class="flex items-center gap-1.5 truncate text-sm">
           <li class="hidden text-muted sm:block">
-            <a routerLink="/" class="hover:text-fg">DevToolkit</a>
+            <a routerLink="/tools" class="rounded hover:text-fg">{{ i18n.t('nav.workspace') }}</a>
           </li>
-          <li class="hidden text-border-strong sm:block" aria-hidden="true">/</li>
-          <li class="truncate font-medium" aria-current="page">{{ pageTitle() }}</li>
+          @if (currentTool()) {
+            <li class="hidden text-border-strong sm:block" aria-hidden="true">/</li>
+            <li class="truncate font-medium" aria-current="page">{{ pageTitle() }}</li>
+          }
         </ol>
       </nav>
 
-      <div class="segmented" role="group" [attr.aria-label]="i18n.t('nav.language')">
-        @for (lang of languages; track lang) {
-          <button
-            type="button"
-            class="!h-6 !px-2 !text-xs uppercase"
-            [attr.aria-pressed]="i18n.language() === lang"
-            (click)="setLanguage(lang)"
-          >
-            {{ lang }}
-          </button>
-        }
-      </div>
-
+      @if (currentTool(); as tool) {
+        <span class="badge hidden md:inline-flex">
+          <app-icon name="shield" [size]="12" />{{ i18n.t('common.localOnly') }}
+        </span>
+      }
       <button
         type="button"
-        class="btn btn-ghost btn-icon"
-        (click)="theme.cycle()"
-        [attr.aria-label]="i18n.t('nav.theme') + ': ' + i18n.t('nav.' + theme.preference())"
-        [title]="i18n.t('nav.theme') + ': ' + i18n.t('nav.' + theme.preference())"
+        class="btn btn-ghost btn-icon lg:hidden"
+        (click)="palette.show()"
+        [attr.aria-label]="i18n.t('palette.open')"
       >
-        <app-icon [name]="themeIcon()" />
+        <app-icon name="search" />
       </button>
-
-      <a
-        class="btn btn-ghost btn-icon hidden sm:inline-flex"
-        [href]="info.github"
-        target="_blank"
-        rel="noopener noreferrer"
-        [attr.aria-label]="i18n.t('nav.github')"
-      >
-        <app-icon name="github" />
-      </a>
     </header>
 
     <main
       id="main"
       tabindex="-1"
-      class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none sm:px-6 sm:py-8"
+      class="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 focus:outline-none sm:px-6 sm:py-8 xl:px-10"
     >
       <router-outlet />
     </main>
 
     <footer class="border-t border-border">
       <div
-        class="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6"
+        class="mx-auto flex max-w-[1400px] flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6 xl:px-10"
       >
-        <div class="space-y-1">
-          <p>
-            <span class="font-medium text-fg">DevToolkit</span> v{{ info.version }} ·
-            {{ i18n.t('app.slogan') }}
-          </p>
-          <p>{{ i18n.t('footer.noTracking') }}</p>
-        </div>
-        <div class="space-y-1 sm:text-right">
-          <p>
-            © {{ year }} {{ i18n.t('footer.builtBy') }}
-            <a
-              [href]="info.github"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="font-medium text-fg underline-offset-4 hover:underline"
-              >{{ info.author }}</a
-            >
-            · {{ i18n.t('footer.license') }}
-          </p>
-          <p>{{ i18n.t('footer.hackathon') }}</p>
-        </div>
+        <p>
+          <span class="font-medium text-fg">DevToolkit</span> v{{ info.version }} ·
+          {{ i18n.t('footer.noTracking') }}
+        </p>
+        <p>
+          © {{ year }} {{ i18n.t('footer.builtBy') }}
+          <a
+            [href]="info.github"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-fg underline-offset-4 hover:underline"
+            >{{ info.author }}</a
+          >
+          · {{ i18n.t('footer.license') }} · {{ i18n.t('footer.hackathon') }}
+        </p>
       </div>
     </footer>
   </div>
 </div>
 
+<app-command-palette #palette />
 <app-toast-container />

@@ -1,0 +1,13 @@
+<figure class="stage" #stage [attr.data-mode]="mode()" data-stage>
+  <div class="frame" role="img" [attr.aria-label]="label()">
+    <svg class="poster" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <ellipse class="shadow" cx="50" cy="91" rx="20" ry="2.6" />
+      @for (m of modules; track m.index) {
+        <path class="edge" [attr.d]="m.d" />
+        <path class="body" [attr.d]="m.d" [attr.stroke]="m.tone" />
+        <path class="sheen" [attr.d]="m.d" />
+      }
+    </svg>
+    <canvas class="gl" #canvas aria-hidden="true"></canvas>
+  </div>
+</figure>

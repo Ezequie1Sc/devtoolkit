@@ -1,0 +1,160 @@
+/* Hero actions on the dark aura: a white primary pill, a hairline secondary. */
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 50px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 0.18s var(--ease-out),
+    border-color 0.18s var(--ease-out),
+    transform 0.15s var(--ease-out);
+}
+
+.primary {
+  padding: 0 7px 0 22px;
+  background: #fff;
+  color: #0a0a0a;
+  box-shadow: 0 10px 40px -12px rgb(255 255 255 / 0.35);
+}
+
+.primary-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  color: #fff;
+  transition: transform 0.35s var(--ease-out);
+}
+
+.primary:hover {
+  background: #e5e5e5;
+}
+
+.primary:hover .primary-icon {
+  transform: rotate(45deg);
+}
+
+.secondary {
+  padding: 0 20px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.03);
+  backdrop-filter: blur(8px);
+  color: #e5e5e5;
+  font-weight: 500;
+}
+
+.secondary-icon {
+  transition: transform 0.3s var(--ease-out);
+}
+
+.secondary:hover {
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+.secondary:hover .secondary-icon {
+  transform: translateY(3px);
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(0.98);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 0;
+  margin: clamp(22px, 3.8svh, 36px) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: #9a9a9a;
+}
+
+.meta li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meta li + li::before {
+  content: '';
+  width: 3px;
+  height: 3px;
+  margin: 0 12px;
+  border-radius: 50%;
+  background: #525252;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.strong {
+  color: #e5e5e5;
+  font-weight: 600;
+}
+
+@media (max-width: 759px) {
+  .actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .primary,
+  .secondary {
+    justify-content: center;
+    width: min(100%, 320px);
+  }
+
+  .primary {
+    justify-content: space-between;
+  }
+
+  .meta {
+    font-size: 12px;
+  }
+
+  .meta li + li::before {
+    margin: 0 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary,
+  .primary-icon,
+  .secondary,
+  .secondary-icon {
+    transition: none;
+  }
+}

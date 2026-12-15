@@ -1,0 +1,81 @@
+<section id="tools" class="toolkit" tabindex="-1" aria-labelledby="toolkit-title">
+  <div class="panel">
+    <header class="intro">
+      <p class="label" data-rise>{{ i18n.t('landing.toolkit.label') }}</p>
+      <h2 id="toolkit-title" class="heading" data-rise>
+        <span>{{ i18n.t('landing.toolkit.heading1') }}</span>
+        <span>{{ i18n.t('landing.toolkit.heading2') }}</span>
+        <span>{{ i18n.t('landing.toolkit.heading3') }}</span>
+      </h2>
+      <div class="aside" data-rise>
+        <p>{{ i18n.t('landing.toolkit.aside') }}</p>
+        <a routerLink="/tools"
+          >{{ i18n.t('landing.toolkit.cta') }} <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+
+    <ol class="grid">
+      @for (tool of tools; track tool.id; let i = $index) {
+        <li class="cell" [class]="'cell-' + tool.id" data-card>
+          <a class="card" [routerLink]="tool.route">
+            <span class="top">
+              <span class="num">0{{ i + 1 }}</span>
+              <span class="go" aria-hidden="true">↗</span>
+            </span>
+
+            <span class="specimen" aria-hidden="true">
+              @switch (tool.id) {
+                @case ('json') {
+                  <pre><span class="b">{{ '{' }}</span>
+  <span class="k">"id"</span>: <span class="v">42</span>,
+  <span class="k">"ok"</span>: <span class="v">true</span>
+<span class="b">{{ '}' }}</span></pre>
+                }
+                @case ('base64') {
+                  <span class="b64"
+                    ><span class="plain">{{ specimens.base64.from }}</span
+                    ><span class="dim">→</span><span>{{ specimens.base64.to }}</span></span
+                  >
+                }
+                @case ('uuid') {
+                  <span class="uuid">
+                    @for (part of specimens.uuid.split('-'); track $index) {
+                      <span [class.ver]="$index === 2">{{ part }}</span>
+                    }
+                  </span>
+                }
+                @case ('hash') {
+                  <span class="hash">
+                    @for (row of hashRows; track $index) {
+                      <span>{{ row }}</span>
+                    }
+                  </span>
+                }
+                @case ('jwt') {
+                  <span class="jwt"
+                    ><span>eyJhbGciOi</span><i>.</i><span>eyJzdWIiOi</span><i>.</i
+                    ><span class="sig">SflKxwRJSM</span></span
+                  >
+                }
+                @case ('regex') {
+                  <span class="regex"
+                    ><span class="pat">/\b\w+&#64;\w+\.\w+/g</span
+                    ><span class="sample">mail <mark>hi&#64;dev.io</mark> now</span></span
+                  >
+                }
+              }
+            </span>
+
+            <span class="name">{{ i18n.t('tools.' + tool.id + '.name') }}</span>
+            <span class="desc">{{ i18n.t('landing.toolkit.' + tool.id) }}</span>
+            @if (tool.id === 'jwt') {
+              <span class="note">{{ i18n.t('landing.toolkit.jwtNote') }}</span>
+            }
+            <span class="sr-only">— {{ i18n.t('landing.toolkit.open') }}</span>
+          </a>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

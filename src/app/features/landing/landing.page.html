@@ -1,0 +1,14 @@
+<a class="skip" href="#main-content">{{ i18n.t('app.skipToContent') }}</a>
+
+<div class="page">
+  <app-landing-nav [active]="active()" />
+
+  <main id="main-content" tabindex="-1">
+    <app-landing-hero />
+    <app-landing-core />
+    <app-landing-toolkit />
+    <app-landing-manifesto />
+  </main>
+
+  <app-landing-closing />
+</div>

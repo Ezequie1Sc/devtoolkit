@@ -18,7 +18,9 @@ import { IconComponent } from '../icon/icon.component';
           <app-icon [name]="tool().icon" [size]="20" />
         </span>
         <div>
-          <h1 class="text-xl font-semibold tracking-tight text-fg sm:text-2xl">
+          <h1
+            class="font-display text-2xl font-semibold tracking-[-0.035em] text-fg sm:text-[28px]"
+          >
             {{ i18n.t('tools.' + toolId() + '.name') }}
           </h1>
           <p class="mt-1 max-w-2xl text-sm text-muted">
@@ -26,10 +28,6 @@ import { IconComponent } from '../icon/icon.component';
           </p>
         </div>
       </div>
-      <span class="badge self-start sm:self-auto">
-        <app-icon name="shield" [size]="13" />
-        {{ i18n.t('common.localOnly') }}
-      </span>
     </header>
   `,
 })

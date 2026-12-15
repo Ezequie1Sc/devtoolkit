@@ -1,0 +1,23 @@
+<div class="bar">
+  <span>{{ i18n.t('landing.bar.est') }}</span>
+  <a class="scroll" href="#manifesto" (click)="next($event)">
+    {{ i18n.t('landing.bar.scroll') }} <span class="down" aria-hidden="true">↓</span>
+  </a>
+  <span class="right">{{ i18n.t('landing.bar.built') }}</span>
+</div>
+
+<section id="manifesto" class="manifesto" tabindex="-1" aria-labelledby="manifesto-title">
+  <h2 id="manifesto-title" class="label">{{ i18n.t('landing.manifesto.label') }}</h2>
+
+  <p class="sr-only">{{ text() }}</p>
+  <p class="text" data-manifesto aria-hidden="true" [style.--n]="words().length">
+    @for (word of words(); track $index) {
+      <span class="w" [style.--i]="$index">{{ word }}</span>{{ ' ' }}
+    }
+  </p>
+
+  <div class="coda">
+    <p class="line" data-coda>{{ i18n.t('landing.manifesto.line') }}</p>
+    <p class="sub" data-coda>{{ i18n.t('landing.manifesto.sub') }}</p>
+  </div>
+</section>

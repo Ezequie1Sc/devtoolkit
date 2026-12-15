@@ -1,0 +1,78 @@
+/* Section 01 — full first viewport on pure black, headline centred over silver waves. */
+:host {
+  display: block;
+}
+.hero:focus {
+  outline: none;
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: max(560px, 100svh);
+  margin-top: calc(var(--nav-h) * -1);
+  padding-top: var(--nav-h);
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 clamp(16px, 4vw, 48px) clamp(40px, 8svh, 96px);
+  text-align: center;
+}
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(42px, min(9.6vw, 16svh), 148px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: #fff;
+}
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.line {
+  display: block;
+  white-space: nowrap;
+}
+.line.silver {
+  background: linear-gradient(180deg, #f5f5f5 0%, #bdbdbd 45%, #8a8a8a 70%, #d4d4d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+app-hero-actions {
+  margin-top: clamp(28px, 6svh, 56px);
+}
+.motion-toggle {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 999px;
+  background: #000;
+  color: #d4d4d4;
+  font-size: 12px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+.motion-toggle:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

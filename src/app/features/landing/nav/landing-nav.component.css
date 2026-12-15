@@ -1,0 +1,283 @@
+/* Sticky from the first frame; gains a frosted paper surface once content scrolls under it. */
+:host {
+  /* The landing is black now: invert the local ink/paper pair for the bar. */
+  --ink: #ffffff;
+  --white: #0a0a0a;
+  --graphite: #d4d4d4;
+  --silver: #3a3a3a;
+  --statement-on-paper: #a3a3a3;
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  min-height: var(--nav-h);
+  padding: 0 var(--gutter);
+  box-sizing: border-box;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.4s var(--ease-out),
+    border-color 0.4s var(--ease-out),
+    backdrop-filter 0.4s var(--ease-out);
+}
+
+.bar.scrolled {
+  background: rgb(0 0 0 / 0.72);
+  border-bottom-color: rgb(255 255 255 / 0.08);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* Segmented capsule with a sliding ink indicator. */
+.capsule {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 4px;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+  backdrop-filter: blur(12px);
+}
+
+.indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0;
+  transition:
+    transform 0.45s var(--ease-out),
+    width 0.45s var(--ease-out),
+    opacity 0.3s var(--ease-out);
+  pointer-events: none;
+}
+
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.3s var(--ease-out);
+}
+
+.segment.on {
+  color: var(--white);
+}
+
+.segment:focus-visible,
+.brand:focus-visible,
+.launch:focus-visible,
+.lang button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  background: var(--silver);
+}
+
+.external .arrow {
+  display: inline-block;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.external:hover .arrow {
+  transform: rotate(45deg);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+
+.lang {
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lang button {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--statement-on-paper);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.lang button[aria-pressed='true'] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.launch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 6px 0 20px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform 0.3s var(--ease-out),
+    background-color 0.3s var(--ease-out);
+}
+
+.launch-arrow {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  transition: transform 0.35s var(--ease-out);
+}
+
+.launch:hover {
+  background: var(--graphite);
+}
+
+.launch:active {
+  transform: scale(0.97);
+}
+
+.launch:hover .launch-arrow {
+  transform: rotate(45deg);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 1099px) {
+  .segment {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 759px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+    row-gap: 10px;
+    padding-block: 12px;
+  }
+
+  .capsule {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: stretch;
+    justify-content: space-between;
+    box-sizing: border-box;
+    max-width: 100%;
+    height: 40px;
+    overflow-x: auto;
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+    scrollbar-width: none;
+  }
+
+  .segment {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+
+  .divider {
+    display: none;
+  }
+
+  .wordmark {
+    font-size: 13px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .lang button {
+    min-width: 28px;
+  }
+
+  .launch {
+    gap: 8px;
+    height: 40px;
+    padding-left: 14px;
+    font-size: 13px;
+  }
+
+  .launch-arrow {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .indicator,
+  .segment,
+  .launch,
+  .launch-arrow,
+  .external .arrow {
+    transition: none;
+  }
+}

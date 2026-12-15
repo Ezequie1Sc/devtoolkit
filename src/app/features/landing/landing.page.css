@@ -1,0 +1,75 @@
+/*
+ * Editorial design tokens for the landing. Children inherit the custom properties,
+ * so each section keeps its own small stylesheet.
+ *
+ * `--u` is the fluid unit of the 1440px artboard (390px below 760px).
+ */
+:host {
+  --u: min(100vw / 1440, 1.333px);
+
+  --paper: #f7f7f5;
+  --paper-soft: #f4f4f4;
+  --white: #ffffff;
+  --silver: #d4d4d4;
+  --titanium: #a3a3a3;
+  /* #6f6f6f darkened slightly so small grey text clears 4.5:1 on paper. */
+  --statement: #6f6f6f;
+  --statement-on-paper: #565656;
+  --graphite: #262626;
+  --ink: #111111;
+  --obsidian: #080808;
+  --black: #000000;
+
+  --font-display: 'Archivo Variable', 'Archivo', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --font-ui: 'Inter Tight Variable', 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --gutter: clamp(20px, calc(var(--u) * 64), 96px);
+  --nav-h: 84px;
+  --hairline: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: block;
+  color: var(--white);
+  background: var(--black);
+  font-family: var(--font-ui);
+  font-feature-settings: 'ss01', 'cv11';
+  color-scheme: dark;
+}
+
+@media (max-width: 759px) {
+  :host {
+    --u: calc(100vw / 390);
+    --gutter: calc(var(--u) * 20);
+    --nav-h: 116px;
+  }
+}
+
+.page {
+  overflow-x: clip;
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 14px;
+  transform: translateY(-160%);
+  transition: transform 0.2s var(--ease-out);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
+}

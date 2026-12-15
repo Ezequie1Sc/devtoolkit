@@ -1,0 +1,145 @@
+:host {
+  display: block;
+  background: var(--black);
+  color: var(--paper-soft);
+}
+
+/* Editorial transition bar between the paper hero and the black manifesto. */
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: calc(var(--u) * 111);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.scroll {
+  display: inline-flex;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.down {
+  display: inline-block;
+  animation: nudge 2.4s ease-in-out infinite;
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.right {
+  justify-self: end;
+}
+
+.manifesto {
+  padding: calc(var(--u) * 170) var(--gutter) calc(var(--u) * 230);
+}
+
+.manifesto:focus {
+  outline: none;
+}
+
+.label {
+  margin: 0 0 calc(var(--u) * 56);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--titanium);
+  text-transform: uppercase;
+}
+
+/*
+ * Each word lights up from statement grey to soft paper as --p (0..1, scroll progress)
+ * passes its index; the transition spans about three words.
+ */
+.text {
+  --p: 0;
+  max-width: calc(var(--u) * 1040);
+  margin: 0;
+  font-family: var(--font-display);
+  font-stretch: 100%;
+  font-weight: 480;
+  font-size: clamp(28px, calc(var(--u) * 58), 78px);
+  line-height: 1.18;
+  letter-spacing: -0.028em;
+}
+
+.w {
+  --t: clamp(0, calc((var(--p) * (var(--n) + 3) - var(--i)) / 3), 1);
+  color: color-mix(in srgb, var(--paper-soft) calc(var(--t) * 100%), var(--statement));
+}
+
+.coda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: calc(var(--u) * 40);
+  margin-top: calc(var(--u) * 120);
+  padding-top: calc(var(--u) * 28);
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.line {
+  margin: 0;
+  font-size: clamp(18px, calc(var(--u) * 24), 30px);
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin: 0;
+  justify-self: end;
+  max-width: 32ch;
+  color: var(--titanium);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.scroll:focus-visible {
+  outline: 2px solid var(--paper-soft);
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 759px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+    font-size: 10px;
+  }
+
+  .right {
+    display: none;
+  }
+
+  .coda {
+    grid-template-columns: 1fr;
+  }
+
+  .sub {
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .down {
+    animation: none;
+  }
+}

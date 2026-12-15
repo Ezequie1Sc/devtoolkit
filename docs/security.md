@@ -4,11 +4,11 @@ DevToolkit is designed so that user input never leaves the browser.
 
 ## Data handling
 
-| Data | Where it lives |
-| --- | --- |
+| Data                                                       | Where it lives                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------- |
 | Tool input/output (JSON, Base64, JWT, hashes, regex text…) | In-memory signals only. Never persisted, never transmitted. |
-| Theme, language | `localStorage` (`devtoolkit:theme`, `devtoolkit:lang`) |
-| Recently used tools | `localStorage` (`devtoolkit:recent`) — tool ids only |
+| Theme, language                                            | `localStorage` (`devtoolkit:theme`, `devtoolkit:lang`)      |
+| Recently used tools                                        | `localStorage` (`devtoolkit:recent`) — tool ids only        |
 
 No backend, authentication, database, analytics, telemetry, third-party fonts or CDNs are used. The production bundle makes no network requests besides loading its own static assets.
 

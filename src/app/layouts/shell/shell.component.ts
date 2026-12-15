@@ -14,14 +14,24 @@ import { APP_INFO } from '../../core/models/app-info';
 import { findToolByUrl, TOOLS } from '../../core/models/tool.model';
 import { I18nService, Language, LANGUAGES } from '../../core/services/i18n.service';
 import { RecentToolsService } from '../../core/services/recent-tools.service';
-import { ThemeService } from '../../core/services/theme.service';
-import { IconComponent } from '../../shared/components/icon/icon.component';
+import { ThemePreference, ThemeService } from '../../core/services/theme.service';
+import { CommandPaletteComponent } from '../../shared/components/command-palette/command-palette.component';
+import { IconComponent, IconName } from '../../shared/components/icon/icon.component';
+import { IsotypeComponent } from '../../shared/components/isotype/isotype.component';
 import { ToastContainerComponent } from '../../shared/components/toast-container/toast-container.component';
 
 @Component({
   selector: 'app-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, IconComponent, ToastContainerComponent],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    IconComponent,
+    IsotypeComponent,
+    ToastContainerComponent,
+    CommandPaletteComponent,
+  ],
   host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
   templateUrl: './shell.component.html',
 })
@@ -37,6 +47,11 @@ export class ShellComponent {
   protected readonly info = APP_INFO;
   protected readonly year = new Date().getFullYear();
   protected readonly menuOpen = signal(false);
+  protected readonly themeOptions: { value: ThemePreference; icon: IconName }[] = [
+    { value: 'light', icon: 'sun' },
+    { value: 'dark', icon: 'moon' },
+    { value: 'system', icon: 'monitor' },
+  ];
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -50,10 +65,6 @@ export class ShellComponent {
   protected readonly pageTitle = computed(() => {
     const tool = this.currentTool();
     return tool ? this.i18n.t(`tools.${tool.id}.name`) : this.i18n.t('dashboard.title');
-  });
-  protected readonly themeIcon = computed(() => {
-    const pref = this.theme.preference();
-    return pref === 'light' ? 'sun' : pref === 'dark' ? 'moon' : 'monitor';
   });
 
   constructor() {
